@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Flask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Icônes FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js pour le graphique -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Barre latérale gauche -->
+        <aside class="sidebar">
+            <div class="icon-box">
+                <i class="fas fa-cog"></i>
+            </div>
+            <div class="menu-box">
+                <span>Menu Principal</span>
+            </div>
+        </aside>
+
+        <!-- Zone principale -->
+        <main class="main-content">
+                        <!-- Ligne 1 : Caméras (CAM1 & CAM2) -->
+                <div class="row row-two-cols">
+                    <div class="card card-cam">
+                        <h3>CAM1</h3>
+                        <img src="{{ url_for('video_feed1') }}" class="video-stream" alt="Flux CAM1">
+                    </div>
+                    <div class="card card-cam">
+                        <h3>CAM2</h3>
+                        <img src="{{ url_for('video_feed2') }}" class="video-stream" alt="Flux CAM2">
+                    </div>
+                </div>
+
+            <!-- Ligne 2 : Graphique Etat 1 -->
+            <div class="card card-graph">
+    <h3>Graphique Etat 1</h3>
+    <div class="chart-container">
+        <canvas id="chartEtat1"></canvas>
+    </div>
+</div>
+            <!-- Ligne 3 : Valeurs Capteurs (cap1 & cap2) -->
+            <div class="row row-two-cols">
+                <div class="card card-val">
+                    <h3>Valeurs cap1</h3>
+                    <span id="valeur-cap1" class="valeur-text">--</span>
+                </div>
+                <div class="card card-val">
+                    <h3>valeurs cap2</h3>
+                    <span id="valeur-cap2" class="valeur-text">--</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialisation du graphique Chart.js
+        const ctx = document.getElementById('chartEtat1').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['10h', '11h', '12h', '13h', '14h', '15h'],
+                datasets: [{
+                    label: 'État 1',
+                    data: [12, 19, 15, 25, 22, 30],
+                    borderColor: '#000',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        // Mise à jour périodique des valeurs via l'API Flask
+        async function fetchSensorData() {
+            try {
+                const response = await fetch('/api/data');
+                const data = await response.json();
+                document.getElementById('valeur-cap1').innerText = data.capteur1 + " °C";
+                document.getElementById('valeur-cap2').innerText = data.capteur2 + " %";
+            } catch (err) {
+                console.error("Erreur de récupération des données", err);
+            }
+        }
+
+        setInterval(fetchSensorData, 2000);
+        fetchSensorData();
+    </script>
+</body>
+</html>
