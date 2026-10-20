@@ -114,6 +114,15 @@
             font-weight: bold;
         }
 
+        /* Conteneur pour le bouton et le lien */
+        .action-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
         .btn-login {
             width: 100%;
             padding: 14px;
@@ -131,6 +140,19 @@
             background-color: #ff3b30;
             color: #ffffff;
             border-color: #ff3b30;
+        }
+
+        /* Style du lien no account */
+        .no-account-link {
+            color: #333333;
+            font-size: 14px;
+            font-style: italic;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .no-account-link:hover {
+            color: #0047ba;
         }
 
         /* Pied de page : Logos */
@@ -184,7 +206,12 @@
                 <input type="text" name="username" placeholder="Username" required>
                 <input type="password" name="password" placeholder="Password" required>
             </div>
-            <button type="submit" class="btn-login">Login</button>
+            
+            <!-- Bouton et Lien regroupés -->
+            <div class="action-group">
+                <button type="submit" class="btn-login">Login</button>
+                <a href="{{ url_for('register') }}" class="account-link">no account?</a>
+            </div>
         </form>
 
     </div>

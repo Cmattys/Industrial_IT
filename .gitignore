@@ -2,3 +2,9 @@ __pycache__/
 *.toc
 *.log
 *.aux
+venv/
+.venv/
+server.crt
+server.key
+__pycache__/
+*.pyc

@@ -15,12 +15,18 @@
     <div class="dashboard-container">
         <!-- Barre latérale gauche -->
         <aside class="sidebar">
-            <div class="icon-box">
+            <!-- Remplace bien 'admin_page' par 'control_panel' ici : -->
+            <a href="{{ url_for('control_panel') }}" class="icon-box" title="Administration">
                 <i class="fas fa-cog"></i>
-            </div>
+            </a>
+
             <div class="menu-box">
                 <span>Menu Principal</span>
             </div>
+
+            <a href="{{ url_for('logout') }}" class="logout-box" title="Se déconnecter">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
         </aside>
 
         <!-- Zone principale -->
@@ -59,7 +65,7 @@
     </div>
 
     <script>
-        // Initialisation du graphique Chart.js
+        // Initialisation du graphique Chart.js aux couleurs de HEAT-R
         const ctx = document.getElementById('chartEtat1').getContext('2d');
         const chart = new Chart(ctx, {
             type: 'line',
@@ -68,10 +74,14 @@
                 datasets: [{
                     label: 'État 1',
                     data: [12, 19, 15, 25, 22, 30],
-                    borderColor: '#000',
-                    borderWidth: 2,
-                    fill: false,
-                    tension: 0.1
+                    borderColor: '#0044b5', // Ligne bleue HEAT-R
+                    backgroundColor: 'rgba(0, 68, 181, 0.12)', // Fond bleuté sous la courbe
+                    pointBackgroundColor: '#ff3b30', // Points rouges (rappel du bouton Login)
+                    pointBorderColor: '#fff',
+                    pointRadius: 5,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3 // Courbe plus fluide
                 }]
             },
             options: {

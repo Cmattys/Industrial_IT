@@ -9,7 +9,7 @@
 html, body {
     height: 100vh;
     overflow: hidden;
-    background-color: #f8f9fa;
+    background-color: #f4f7fc; /* Fond légèrement bleuté pour faire ressortir le blanc et le bleu */
 }
 
 body {
@@ -23,7 +23,7 @@ body {
     height: 100%;
 }
 
-/* Sidebar */
+/* --- SIDEBAR (Style Bleu HEAT-R) --- */
 .sidebar {
     display: flex;
     flex-direction: column;
@@ -32,21 +32,61 @@ body {
     height: 100%;
     flex-shrink: 0;
 }
-
 .icon-box {
     height: 80px;
-    border: 3px solid #000;
+    background-color: #0044b5;
+    color: #fff;
+    text-decoration: none; /* Supprime le soulignement du lien */
+    border: none;
     border-radius: 20px;
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 32px;
-    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 68, 181, 0.35);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+}
+
+.icon-box:hover {
+    background-color: #00338a;
+}
+
+.icon-box:hover i {
+    transform: rotate(45deg); /* Petite rotation sympa de l'engrenage au survol */
+    transition: transform 0.3s ease;
+}
+
+/* Bouton de déconnexion (Style bouton Login de la 2e image) */
+.logout-box {
+    height: 80px;
+    background-color: #fff;
+    color: #ff3b30; /* Rouge corail de votre page Login */
+    border: 2px solid #ff3b30;
+    text-decoration: none;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    box-shadow: 0 4px 12px rgba(255, 59, 48, 0.15);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.logout-box:hover {
+    background-color: #ff3b30;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(255, 59, 48, 0.35);
 }
 
 .menu-box {
     flex: 1;
-    border: 3px solid #000;
+    width: 100%; /* <-- Corrige l'écrasement en largeur */
+    background-color: #0044b5;
+    color: #fff;
+    border: none;
     border-radius: 20px;
     display: flex;
     justify-content: center;
@@ -54,10 +94,12 @@ body {
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     font-weight: bold;
-    background: #fff;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 12px rgba(0, 68, 181, 0.35);
+    cursor: pointer;
 }
 
-/* Zone principale */
+/* --- ZONE PRINCIPALE --- */
 .main-content {
     flex: 1;
     display: flex;
@@ -66,15 +108,16 @@ body {
     height: 100%;
 }
 
-/* Distribution proportionnelle des lignes */
+/* Distribution proportionnelle des lignes (corrigée pour votre HTML actuel) */
 .row {
     display: flex;
     gap: 15px;
+    min-height: 0;
 }
 
-.row:nth-child(1) { flex: 2; } /* Caméras */
-.row:nth-child(2) { flex: 2; } /* Graphique */
-.row:nth-child(3) { flex: 1; } /* Capteurs */
+.main-content > *:nth-child(1) { flex: 3.2; } /* Ligne 1 : Caméras plus hautes ! */
+.main-content > *:nth-child(2) { flex: 1.8; } /* Ligne 2 : Graphique un peu plus compact */
+.main-content > *:nth-child(3) { flex: 0.9; } /* Ligne 3 : Capteurs moins épais */
 
 .row-two-cols > .card {
     flex: 1;
@@ -84,10 +127,11 @@ body {
     width: 100%;
 }
 
+/* --- CARTES GÉNÉRALES (Style cadre ROBOTDOG + badge HEAT-R) --- */
 .card {
-    border: 3px solid #000;
+    border: 2px solid #0044b5; /* Bordure fine et bleue */
     border-radius: 20px;
-    padding: 10px;
+    padding: 12px;
     background: #fff;
     display: flex;
     flex-direction: column;
@@ -95,26 +139,62 @@ body {
     justify-content: center;
     min-height: 0; /* Indispensable pour éviter l'étirement flex */
     overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
 }
 
-/* Correctif anti-boucle pour Chart.js */
-.chart-container {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
+/* Titres h3 en forme de pilule bleue comme "HEAT-R" */
+.card h3 {
+    background-color: #0044b5;
+    color: #fff;
+    padding: 5px 25px;
+    border-radius: 15px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 6px rgba(0, 68, 181, 0.3);
+    margin-bottom: 5px;
+    flex-shrink: 0;
+}
+
+/* --- CARTES CAPTEURS (Style bloc de Login bleu + pilule blanche) --- */
+.card-val {
+    background-color: #0044b5; /* Fond bleu plein comme le encadré de droite */
+    border: none;
+    box-shadow: 0 6px 15px rgba(0, 68, 181, 0.35);
+}
+
+.card-val h3 {
+    background-color: transparent;
+    box-shadow: none;
+    padding: 0;
+    margin-bottom: 8px;
 }
 
 .valeur-text {
+    background-color: #fff; /* Pilule blanche comme les champs "Mattys" / mot de passe */
+    color: #ff3b30; /* Rouge corail comme le texte "Login" */
     font-size: 22px;
     font-weight: bold;
-    margin-top: 5px;
+    padding: 6px 35px;
+    border-radius: 25px;
+    min-width: 160px;
+    text-align: center;
+}
+
+/* --- CAMÉRAS & GRAPHIQUE --- */
+.chart-container {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
 }
 
 .video-stream {
     width: 100%;
-    height: calc(100% - 25px);
-    object-fit: cover; /* Remplit la carte proprement */
+    flex: 1;
+    min-height: 0;
+    object-fit: contain; /* <-- Affiche toute l'image de la caméra sans rien couper */
     border-radius: 12px;
     margin-top: 5px;
+    background-color: #eef2f9;
 }
