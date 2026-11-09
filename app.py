@@ -6,6 +6,7 @@ from flask_login import LoginManager, login_user, logout_user, login_required, c
 from werkzeug.security import generate_password_hash
 
 import User
+from SQL import ajouter_utilisateur
 
 # ==========================================
 # CONFIGURATION DE L'APPLICATION
@@ -115,7 +116,7 @@ def register():
         password = request.form.get('password')
         
         hashed_pw = generate_password_hash(password)
-        # TODO: Sauvegarder (username, hashed_pw) dans User.mock_database ou BDD
+        ajouter_utilisateur(username,hashed_pw)
         
         flash('Compte créé avec succès ! Vous pouvez vous connecter.')
         return redirect(url_for('login'))
