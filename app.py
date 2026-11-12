@@ -3,11 +3,10 @@ import sqlite3
 from functools import wraps
 import cv2
 from flask import Flask, request, render_template, redirect, url_for, flash, abort, Response, jsonify
-from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from flask_login import LoginManager,UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash
 
-import User
-from SQL import ajouter_utilisateur
+from user import ajouter_utilisateur, verif_utilisateur, get_user_by_id, modifier_role, lister_utilisateurs
 
 # ==========================================
 # CONFIGURATION DE L'APPLICATION
@@ -24,23 +23,31 @@ login_manager.login_message = "Veuillez vous connecter pour accéder à cette pa
 # Initialisation de la webcam principale (0)
 camera = cv2.VideoCapture(0)
 
+class User(UserMixin):
+    def __init__(self, id, username, password, role):
+        self.id = id
+        self.username = username
+        self.password = password
+        self.role = role
 
 # ==========================================
 # GESTION DES UTILISATEURS & SÉCURITÉ
 # ==========================================
 @login_manager.user_loader
 def load_user(user_id):
-    """Charge l'utilisateur pour Flask-Login."""
-    return User.mock_database.get(user_id)
+    """Charge l'utilisateur depuis SQLite pour Flask-Login à chaque changement de page."""
+    infos = get_user_by_id(user_id)
+    if infos is not None:
+        return User(infos[0], infos[1], infos[2], infos[3])
+    return None
 
 
 def admin_required(f):
     """Décorateur personnalisé pour restreindre l'accès aux administrateurs."""
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if not current_user.is_authenticated or getattr(current_user, 'role', None) != 'admin':
-            flash("Accès refusé : cette page est réservée aux administrateurs.")
-            return redirect(url_for('main_dashboard'))
+        if current_user.role != 'admin':
+            abort(403)  # Accès interdit
         return f(*args, **kwargs)
     return decorated_function
 
@@ -92,41 +99,34 @@ def home():
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    """Gère la connexion et redirige vers le dashboard principal."""
-    if current_user.is_authenticated:
-        return redirect(url_for('main_dashboard'))
-
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
+        username = request.form['username']
+        password = request.form['password']
 
-        user = User.authenticate(username, password)
-        
-        if user:
+        infos_user = verif_utilisateur(username, password)
+
+        if infos_user is not None:
+            user = User(infos_user[0], infos_user[1], infos_user[2], infos_user[3])
             login_user(user)
             flash('Connexion réussie !')
-            next_page = request.args.get('next')
-            return redirect(next_page or url_for('main_dashboard'))
+            return redirect(url_for('main_dashboard')) 
         else:
-            flash("Nom d'utilisateur ou mot de passe incorrect.")
+            flash("Nom d'utilisateur ou mot de passe incorrect")
             
     return render_template('login.html')
 
 
+
 @app.route('/register', methods=['GET', 'POST'])
 def register():
-    """Gère l'inscription d'un nouvel utilisateur."""
-    if current_user.is_authenticated:
-        return redirect(url_for('main_dashboard'))
-
     if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
+        username = request.form['username']
+        password = request.form['password']
         
         hashed_pw = generate_password_hash(password)
         ajouter_utilisateur(username, hashed_pw)
         
-        flash('Compte créé avec succès ! Vous pouvez vous connecter.')
+        flash('Compte créé avec succès !')
         return redirect(url_for('login'))
         
     return render_template('register.html')
@@ -265,12 +265,44 @@ def get_data():
     })
 
 
-@app.route('/control')
+@app.route('/control', methods=['GET', 'POST'])
 @login_required
-@admin_required
+#@admin_required
 def control_panel():
-    """Panneau de contrôle réservé aux administrateurs."""
-    return "Bienvenue BG !"
+    # Si tu soumets le formulaire sur la page, on met à jour le rôle
+    if request.method == 'POST':
+        cible_user = request.form['username']
+        nouveau_role = request.form['role']
+        
+        if modifier_role(cible_user, nouveau_role):
+            flash(f"Rôle de {cible_user} modifié en {nouveau_role} !")
+        else:
+            flash("Utilisateur introuvable.")
+        return redirect(url_for('control_panel'))
+
+    # En GET, on récupère la liste des utilisateurs pour l'afficher
+    utilisateurs = lister_utilisateurs()
+    
+    lignes_html = "".join([f"<li><b>{u[0]}</b> : {u[1]}</li>" for u in utilisateurs])
+
+    return f'''
+    <h1>Bienvenue BG ! (Panneau Admin)</h1>
+    
+    <h3>Utilisateurs actuels :</h3>
+    <ul>{lignes_html}</ul>
+
+    <h3>Modifier un rôle :</h3>
+    <form method="POST">
+        <input type="text" name="username" placeholder="Identifiant" required>
+        <select name="role">
+            <option value="user">user</option>
+            <option value="admin">admin</option>
+        </select>
+        <button type="submit">Mettre à jour</button>
+    </form>
+    <br>
+    <a href="/main"><button>Retour à l'accueil</button></a>
+    '''
 
 
 # ==========================================

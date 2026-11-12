@@ -1,6 +1,7 @@
 from datetime import datetime
 import sqlite3
 import random as rand
+
 conn = sqlite3.connect('mydatabase.db')
 print("SQLite version:", sqlite3.sqlite_version)
 
@@ -18,7 +19,7 @@ for i in range(100) :
             (a, b , c , time)
         )
         print("Donnée insérée avec succès.")
-   
+
 
 
 
@@ -33,4 +34,4 @@ with sqlite3.connect('mabase.db') as connexion:
     resultats = curseur.fetchall()
     
     for ligne in resultats:
-       print(ligne)
+        print(ligne)
