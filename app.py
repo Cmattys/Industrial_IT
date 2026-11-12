@@ -1,4 +1,5 @@
 import os
+import sqlite3
 from functools import wraps
 import cv2
 from flask import Flask, request, render_template, redirect, url_for, flash, abort, Response, jsonify
@@ -6,6 +7,7 @@ from flask_login import LoginManager, login_user, logout_user, login_required, c
 from werkzeug.security import generate_password_hash
 
 import User
+from SQL import ajouter_utilisateur
 
 # ==========================================
 # CONFIGURATION DE L'APPLICATION
@@ -20,7 +22,6 @@ login_manager.login_view = 'login'
 login_manager.login_message = "Veuillez vous connecter pour accéder à cette page."
 
 # Initialisation de la webcam principale (0)
-# Note : En mode debug, le reloader de Flask peut ouvrir la caméra deux fois.
 camera = cv2.VideoCapture(0)
 
 
@@ -39,7 +40,7 @@ def admin_required(f):
     def decorated_function(*args, **kwargs):
         if not current_user.is_authenticated or getattr(current_user, 'role', None) != 'admin':
             flash("Accès refusé : cette page est réservée aux administrateurs.")
-            return redirect(url_for('main_dashboard'))  # Renvoie sur le dashboard au lieu de bloquer sur une erreur 403
+            return redirect(url_for('main_dashboard'))
         return f(*args, **kwargs)
     return decorated_function
 
@@ -61,6 +62,15 @@ def gen_frames():
         frame_bytes = buffer.tobytes()
         yield (b'--frame\r\n'
             b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
+
+
+# ==========================================
+# RÉCUPÉRATION DES VALEURS DE LA BASE DE DONNÉES
+# ==========================================
+def get_db_connection():
+    conn = sqlite3.connect('mabase.db')
+    conn.row_factory = sqlite3.Row 
+    return conn
 
 
 # ==========================================
@@ -95,7 +105,6 @@ def login():
         if user:
             login_user(user)
             flash('Connexion réussie !')
-            # Redirige vers la page demandée initialement ou vers /main par défaut
             next_page = request.args.get('next')
             return redirect(next_page or url_for('main_dashboard'))
         else:
@@ -115,7 +124,7 @@ def register():
         password = request.form.get('password')
         
         hashed_pw = generate_password_hash(password)
-        # TODO: Sauvegarder (username, hashed_pw) dans User.mock_database ou BDD
+        ajouter_utilisateur(username, hashed_pw)
         
         flash('Compte créé avec succès ! Vous pouvez vous connecter.')
         return redirect(url_for('login'))
@@ -159,11 +168,100 @@ def video_feed2():
 @app.route('/main/api/data')
 @login_required
 def get_data():
-    """API renvoyant les données des capteurs au format JSON."""
+    """API renvoyant l'avant-dernière valeur et l'historique temporel d'une table."""
+    table_name = request.args.get('table', 'moteur').lower()
+    
+    # Sécurisation : seules les tables connues de la base sont autorisées
+    tables_autorisees = ['moteur', 'meteo', 'acceleration', 'magneto']
+    if table_name not in tables_autorisees:
+        table_name = 'moteur'
+
+    conn = get_db_connection()
+    try:
+        # 1. Récupérer l'AVANT-DERNIÈRE ligne (OFFSET 1)
+        ligne_avant_derniere = conn.execute(
+            f'SELECT * FROM {table_name} ORDER BY CAST(ID AS INTEGER) DESC LIMIT 1 OFFSET 1'
+        ).fetchone()
+
+        # 2. Récupérer les 15 dernières lignes pour tracer le graphique
+        lignes_graph = conn.execute(
+            f'SELECT * FROM {table_name} ORDER BY CAST(ID AS INTEGER) DESC LIMIT 15'
+        ).fetchall()
+        lignes_graph = list(reversed(lignes_graph))
+    except Exception as e:
+        print(f"Erreur SQL sur la table {table_name} : {e}")
+        ligne_avant_derniere = None
+        lignes_graph = []
+    finally:
+        conn.close()
+
+    # Configuration des colonnes selon la table sélectionnée
+    labels_temps = []
+    valeurs_graph = []
+    courbe_label = ""
+    
+    cap1_titre, cap1_val = "Capteur 1", "--"
+    cap2_titre, cap2_val = "Capteur 2", "--"
+
+    for l in lignes_graph:
+        # Extraction propre de l'heure depuis la colonne 'time'
+        t_brut = str(l['time']) if l['time'] else ""
+        # Si le format est "YYYY-MM-DD HH:MM:SS.xxx", on isole la partie heure
+        heure = t_brut.split(' ')[-1][:8] if ' ' in t_brut else t_brut
+        labels_temps.append(heure)
+
+        try:
+            if table_name == 'moteur':
+                valeurs_graph.append(float(l['vitesse']))
+            elif table_name == 'meteo':
+                valeurs_graph.append(float(l['temperature']))
+            elif table_name in ['acceleration', 'magneto']:
+                valeurs_graph.append(float(l['X']))
+        except (ValueError, TypeError):
+            valeurs_graph.append(0)
+
+    # Remplissage des deux cartes inférieures avec l'avant-dernière valeur
+    if table_name == 'moteur':
+        courbe_label = "Vitesse moteur (RPM)"
+        cap1_titre = "Température Moteur"
+        cap2_titre = "Vitesse Moteur"
+        if ligne_avant_derniere:
+            cap1_val = f"{ligne_avant_derniere['temperature']} °C"
+            cap2_val = f"{ligne_avant_derniere['vitesse']} RPM"
+
+    elif table_name == 'meteo':
+        courbe_label = "Température (°C)"
+        cap1_titre = "Température"
+        cap2_titre = "Pression"
+        if ligne_avant_derniere:
+            cap1_val = f"{ligne_avant_derniere['temperature']} °C"
+            cap2_val = f"{ligne_avant_derniere['pression']} hPa"
+
+    elif table_name == 'acceleration':
+        courbe_label = "Accélération Axe X"
+        cap1_titre = "Accélération X"
+        cap2_titre = "Accélération Y"
+        if ligne_avant_derniere:
+            cap1_val = f"{ligne_avant_derniere['X']} m/s²"
+            cap2_val = f"{ligne_avant_derniere['Y']} m/s²"
+
+    elif table_name == 'magneto':
+        courbe_label = "Magnétomètre Axe X"
+        cap1_titre = "Champ X"
+        cap2_titre = "Champ Y"
+        if ligne_avant_derniere:
+            cap1_val = f"{ligne_avant_derniere['X']} µT"
+            cap2_val = f"{ligne_avant_derniere['Y']} µT"
+
     return jsonify({
-        "capteur1": 24.5,
-        "capteur2": 58.0,
-        "graphique_etat": [12, 19, 15, 25, 22, 30]
+        "nom_table": table_name.upper(),
+        "courbe_label": courbe_label,
+        "graphique_labels": labels_temps,
+        "graphique_valeurs": valeurs_graph,
+        "cap1_titre": cap1_titre,
+        "cap1_valeur": cap1_val,
+        "cap2_titre": cap2_titre,
+        "cap2_valeur": cap2_val
     })
 
 
@@ -179,7 +277,6 @@ def control_panel():
 # LANCEMENT DU SERVEUR
 # ==========================================
 if __name__ == "__main__":
-    # Attention : use_reloader=False évite que Flask n'ouvre deux fois la webcam avec cv2 en mode debug
     if os.path.exists('server.crt') and os.path.exists('server.key'):
         print("Lancement sur le serveur avec les vrais certificats...")
         app.run(host='0.0.0.0', port=5000, ssl_context=('server.crt', 'server.key'), debug=True, use_reloader=False)

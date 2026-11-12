@@ -15,7 +15,6 @@
     <div class="dashboard-container">
         <!-- Barre latérale gauche -->
         <aside class="sidebar">
-            <!-- Remplace bien 'admin_page' par 'control_panel' ici : -->
             <a href="{{ url_for('control_panel') }}" class="icon-box" title="Administration">
                 <i class="fas fa-cog"></i>
             </a>
@@ -31,33 +30,42 @@
 
         <!-- Zone principale -->
         <main class="main-content">
-                        <!-- Ligne 1 : Caméras (CAM1 & CAM2) -->
-                <div class="row row-two-cols">
-                    <div class="card card-cam">
-                        <h3>CAM1</h3>
-                        <img src="{{ url_for('video_feed1') }}" class="video-stream" alt="Flux CAM1">
-                    </div>
-                    <div class="card card-cam">
-                        <h3>CAM2</h3>
-                        <img src="{{ url_for('video_feed2') }}" class="video-stream" alt="Flux CAM2">
-                    </div>
+            <!-- Ligne 1 : Caméras (CAM1 & CAM2) -->
+            <div class="row row-two-cols">
+                <div class="card card-cam">
+                    <h3>CAM1</h3>
+                    <img src="{{ url_for('video_feed1') }}" class="video-stream" alt="Flux CAM1">
                 </div>
+                <div class="card card-cam">
+                    <h3>CAM2</h3>
+                    <img src="{{ url_for('video_feed2') }}" class="video-stream" alt="Flux CAM2">
+                </div>
+            </div>
 
-            <!-- Ligne 2 : Graphique Etat 1 -->
+            <!-- Ligne 2 : Graphique dynamique selon la table -->
             <div class="card card-graph">
-    <h3>Graphique Etat 1</h3>
-    <div class="chart-container">
-        <canvas id="chartEtat1"></canvas>
-    </div>
-</div>
-            <!-- Ligne 3 : Valeurs Capteurs (cap1 & cap2) -->
+                <h3>
+                    <span id="titre-table">MOTEUR</span>
+                    <select id="select-table" onchange="fetchSensorData()" style="margin-left: 12px; background: #fff; color: #0044b5; border: none; border-radius: 10px; padding: 2px 8px; font-weight: bold; font-size: 12px; cursor: pointer;">
+                        <option value="moteur">Moteur</option>
+                        <option value="meteo">Météo</option>
+                        <option value="acceleration">Accélération</option>
+                        <option value="magneto">Magnétomètre</option>
+                    </select>
+                </h3>
+                <div class="chart-container">
+                    <canvas id="chartEtat1"></canvas>
+                </div>
+            </div>
+
+            <!-- Ligne 3 : Avant-dernières valeurs des capteurs -->
             <div class="row row-two-cols">
                 <div class="card card-val">
-                    <h3>Valeurs cap1</h3>
+                    <h3 id="titre-cap1">Valeurs cap1</h3>
                     <span id="valeur-cap1" class="valeur-text">--</span>
                 </div>
                 <div class="card card-val">
-                    <h3>valeurs cap2</h3>
+                    <h3 id="titre-cap2">Valeurs cap2</h3>
                     <span id="valeur-cap2" class="valeur-text">--</span>
                 </div>
             </div>
@@ -70,33 +78,49 @@
         const chart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['10h', '11h', '12h', '13h', '14h', '15h'],
+                labels: [], // Rempli automatiquement avec les heures de la table
                 datasets: [{
-                    label: 'État 1',
-                    data: [12, 19, 15, 25, 22, 30],
-                    borderColor: '#0044b5', // Ligne bleue HEAT-R
-                    backgroundColor: 'rgba(0, 68, 181, 0.12)', // Fond bleuté sous la courbe
-                    pointBackgroundColor: '#ff3b30', // Points rouges (rappel du bouton Login)
+                    label: 'Capteur',
+                    data: [], // Rempli automatiquement avec les données de la table
+                    borderColor: '#0044b5',
+                    backgroundColor: 'rgba(0, 68, 181, 0.12)',
+                    pointBackgroundColor: '#ff3b30',
                     pointBorderColor: '#fff',
                     pointRadius: 5,
                     borderWidth: 3,
                     fill: true,
-                    tension: 0.3 // Courbe plus fluide
+                    tension: 0.3
                 }]
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: false
+                maintainAspectRatio: false,
+                animation: false // Évite le clignotement lors du rafraîchissement toutes les 2s
             }
         });
 
         // Mise à jour périodique des valeurs via l'API Flask
         async function fetchSensorData() {
+            const tableChoisie = document.getElementById('select-table').value;
             try {
-                const response = await fetch('/api/data');
+                const response = await fetch(`/main/api/data?table=${tableChoisie}`);
                 const data = await response.json();
-                document.getElementById('valeur-cap1').innerText = data.capteur1 + " °C";
-                document.getElementById('valeur-cap2').innerText = data.capteur2 + " %";
+
+                // 1. Mise à jour du titre avec le nom de la table affichée
+                document.getElementById('titre-table').innerText = data.nom_table;
+
+                // 2. Mise à jour de l'axe des heures et des valeurs du graphique
+                chart.data.labels = data.graphique_labels;
+                chart.data.datasets[0].label = data.courbe_label;
+                chart.data.datasets[0].data = data.graphique_valeurs;
+                chart.update();
+
+                // 3. Mise à jour des cartes inférieures avec l'avant-dernière valeur
+                document.getElementById('titre-cap1').innerText = data.cap1_titre;
+                document.getElementById('valeur-cap1').innerText = data.cap1_valeur;
+
+                document.getElementById('titre-cap2').innerText = data.cap2_titre;
+                document.getElementById('valeur-cap2').innerText = data.cap2_valeur;
             } catch (err) {
                 console.error("Erreur de récupération des données", err);
             }

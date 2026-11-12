@@ -1,6 +1,8 @@
 from datetime import datetime
 import sqlite3
 import random as rand
+conn = sqlite3.connect('mydatabase.db')
+print("SQLite version:", sqlite3.sqlite_version)
 
 # Connexion à la base de données
 for i in range(100) :
