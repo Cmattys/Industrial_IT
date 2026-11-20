@@ -5,6 +5,8 @@ import cv2
 from flask import Flask, request, render_template, redirect, url_for, flash, abort, Response, jsonify
 from flask_login import LoginManager,UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash
+from camera import FlirOnePro
+import atexit
 
 from user import ajouter_utilisateur, verif_utilisateur, get_user_by_id, modifier_role, lister_utilisateurs
 
@@ -22,6 +24,12 @@ login_manager.login_message = "Veuillez vous connecter pour accéder à cette pa
 
 # Initialisation de la webcam principale (0)
 camera = cv2.VideoCapture(0)
+# 1. Initialiser et démarrer la FLIR One Pro une seule fois au lancement du serveur
+flir_cam = FlirOnePro()
+flir_cam.start()
+
+# Fermer proprement le pilote USB à l'arrêt de Flask (Ctrl+C)
+atexit.register(flir_cam.stop)
 
 class User(UserMixin):
     def __init__(self, id, username, password, role):
@@ -56,19 +64,29 @@ def admin_required(f):
 # GÉNÉRATEUR VIDÉO (OPENCV)
 # ==========================================
 def gen_frames():
-    """Générateur de flux d'images vidéo encodées en MJPEG."""
+    """Flux de la webcam intégrée du PC."""
     while True:
         success, frame = camera.read()
         if not success:
-            break
-        
+            continue
         ret, buffer = cv2.imencode('.jpg', frame)
         if not ret:
             continue
-            
-        frame_bytes = buffer.tobytes()
         yield (b'--frame\r\n'
-            b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
+            b'Content-Type: image/jpeg\r\n\r\n' + buffer.tobytes() + b'\r\n')
+
+
+def gen_frames_thermique():
+    """Flux de la caméra thermique FLIR."""
+    while True:
+        frame = flir_cam.get_thermal_frame()
+        if frame is None:
+            continue
+        ret, buffer = cv2.imencode('.jpg', frame)
+        if not ret:
+            continue
+        yield (b'--frame\r\n'
+            b'Content-Type: image/jpeg\r\n\r\n' + buffer.tobytes() + b'\r\n')
 
 
 # ==========================================
@@ -162,7 +180,7 @@ def video_feed1():
 @login_required
 def video_feed2():
     """Flux vidéo de la caméra 2."""
-    return Response(gen_frames(), mimetype='multipart/x-mixed-replace; boundary=frame')
+    return Response(gen_frames_thermique(), mimetype='multipart/x-mixed-replace; boundary=frame')
 
 
 @app.route('/main/api/data')
