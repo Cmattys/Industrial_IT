@@ -143,7 +143,7 @@
         }
 
         /* Style du lien no account */
-        .no-account-link {
+        .account-link {
             color: #333333;
             font-size: 14px;
             font-style: italic;
@@ -151,7 +151,7 @@
             cursor: pointer;
         }
 
-        .no-account-link:hover {
+        .account-link:hover {
             color: #0047ba;
         }
 
@@ -200,7 +200,7 @@
             <img src="{{ url_for('static', filename='Renderer_Image_1.png') }}" alt="ROBOTDOG">
         </div>
 
-        <form class="form-column" method="POST" action="{{ url_for('login') }}">
+        <form class="form-column" method="POST" action="{{ url_for('auth.login') }}">
             <div class="blue-card">
                 <input type="text" name="username" placeholder="Username" required>
                 <input type="password" name="password" placeholder="Password" required>
@@ -209,7 +209,7 @@
             <!-- Bouton et Lien regroupés -->
             <div class="action-group">
                 <button type="submit" class="btn-login">Login</button>
-                <a href="{{ url_for('register') }}" class="account-link">no account?</a>
+                <a href="{{ url_for('auth.register') }}" class="account-link">no account?</a>
             </div>
         </form>
 

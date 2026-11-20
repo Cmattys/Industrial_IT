@@ -15,7 +15,7 @@
     <div class="dashboard-container">
         <!-- Barre latérale gauche -->
         <aside class="sidebar">
-            <a href="{{ url_for('control_panel') }}" class="icon-box" title="Administration">
+            <a href="{{ url_for('dashboard.control_panel') }}" class="icon-box" title="Administration">
                 <i class="fas fa-cog"></i>
             </a>
 
@@ -23,7 +23,7 @@
                 <span>Menu Principal</span>
             </div>
 
-            <a href="{{ url_for('logout') }}" class="logout-box" title="Se déconnecter">
+            <a href="{{ url_for('auth.logout') }}" class="logout-box" title="Se déconnecter">
                 <i class="fas fa-sign-out-alt"></i>
             </a>
         </aside>
@@ -34,11 +34,11 @@
             <div class="row row-two-cols">
                 <div class="card card-cam">
                     <h3>CAM1</h3>
-                    <img src="{{ url_for('video_feed1') }}" class="video-stream" alt="Flux CAM1">
+                    <img src="{{ url_for('dashboard.video_feed1') }}" class="video-stream" alt="Flux CAM1">
                 </div>
                 <div class="card card-cam">
                     <h3>CAM2</h3>
-                    <img src="{{ url_for('video_feed2') }}" class="video-stream" alt="Flux CAM2">
+                    <img src="{{ url_for('dashboard.video_feed2') }}" class="video-stream" alt="Flux CAM2">
                 </div>
             </div>
 

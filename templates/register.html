@@ -201,7 +201,7 @@
         </div>
 
         <!-- Formulaire pointant vers la route d'inscription -->
-        <form class="form-column" method="POST" action="{{ url_for('register') }}">
+        <form class="form-column" method="POST" action="{{ url_for('auth.register') }}">
             <div class="blue-card">
                 <input type="text" name="username" placeholder="Username" required>
                 <input type="password" name="password" placeholder="Password" required>
@@ -209,8 +209,8 @@
             
             <!-- Bouton et Lien regroupés -->
             <div class="action-group">
-                <button type="submit" class="btn-action">connection</button>
-                <a href="{{ url_for('login') }}" class="account-link">Already have an account?</a>
+                <button type="submit" class="btn-action">Register</button>
+                <a href="{{ url_for('auth.login') }}" class="account-link">Already have an account?</a>
             </div>
         </form>
 
