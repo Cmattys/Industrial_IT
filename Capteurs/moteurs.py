@@ -3,7 +3,8 @@ from st3215 import ST3215
 servo = ST3215('/dev/ttyUSB0')
 ids = servo.ListServos()
 
-def getTemp() :
+def getTemp( ID= None ) :
+    ids = [ID] if id is not None else ids
     Temp = []
     for i in ids :
         Val = servo.ReadTemperature(i)
@@ -11,7 +12,8 @@ def getTemp() :
 
     return Temp
 
-def getLoad() :
+def getLoad(ID= None) :
+    ids = [ID] if id is not None else ids
     Torque = []
     for i in ids :
         Val = servo.ReadLoad(i)
@@ -19,7 +21,8 @@ def getLoad() :
 
     return Torque
 
-def getAccel() :
+def getAccel(ID= None) :
+    ids = [ID] if id is not None else ids
     Accel = []
     for i in ids :
         Val = servo.ReadAccelaration(i)
