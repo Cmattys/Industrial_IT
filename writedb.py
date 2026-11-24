@@ -1,7 +1,6 @@
 from Capteurs import moteurs
 
-moteurs.getAccel()
+valeur = moteurs.getTemp(10)
 
-
-def write ():
-    
+for i in valeur:
+    print(i)
