@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.3.31)  24 NOV 2026 11:11
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.3.31)  1 DEC 2026 08:04
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -317,7 +317,29 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [1]
 \openout2 = `Include/partie.aux'.
 
- (./Include/partie.tex)
+ (./Include/partie.tex
+<Image/bete_a_corne.png, id=22, 740.7675pt x 431.6125pt>
+File: Image/bete_a_corne.png Graphic file (type png)
+<use Image/bete_a_corne.png>
+Package pdftex.def Info: Image/bete_a_corne.png  used on input line 17.
+(pdftex.def)             Requested size: 272.99881pt x 159.06187pt.
+File: Image/logo_Polytech_HORIZ_dijon.png Graphic file (type png)
+<use Image/logo_Polytech_HORIZ_dijon.png>
+Package pdftex.def Info: Image/logo_Polytech_HORIZ_dijon.png  used on input lin
+e 21.
+(pdftex.def)             Requested size: 56.9055pt x 17.73662pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 22.08665pt, for example:
+(fancyhdr)                \setlength{\headheight}{22.08665pt}.
+(fancyhdr)                You might also make \topmargin smaller to compensate:
+
+(fancyhdr)                \addtolength{\topmargin}{-10.08665pt}.
+
+[2
+
+])
 File: Image/logo_Polytech_HORIZ_dijon.png Graphic file (type png)
 <use Image/logo_Polytech_HORIZ_dijon.png>
 Package pdftex.def Info: Image/logo_Polytech_HORIZ_dijon.png  used on input lin
@@ -332,34 +354,34 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 (fancyhdr)                \addtolength{\topmargin}{-10.08665pt}.
 
-[2
-
-] (./rapport.aux (./Include/partie.aux))
+[3 <./Image/bete_a_corne.png>] (./rapport.aux (./Include/partie.aux))
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 5696 strings out of 476080
- 92720 string characters out of 5792744
+ 5720 strings out of 476080
+ 93234 string characters out of 5792744
  1929975 words of memory out of 5000000
- 27645 multiletter control sequences out of 15000+600000
- 570376 words of font info for 60 fonts, out of 8000000 for 9000
+ 27667 multiletter control sequences out of 15000+600000
+ 571905 words of font info for 62 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 79i,15n,93p,557b,428s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 79i,15n,93p,534b,428s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/cm-super/sfbx1200.pfb></usr/share/texmf/
 fonts/type1/public/cm-super/sfbx1440.pfb></usr/share/texmf/fonts/type1/public/c
 m-super/sfbx1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx2488.pfb
-></usr/share/texmf/fonts/type1/public/cm-super/sfcc2074.pfb></usr/share/texmf/f
-onts/type1/public/cm-super/sfrm1200.pfb></usr/share/texmf/fonts/type1/public/cm
--super/sfrm1440.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1728.pfb>
-</usr/share/texmf/fonts/type1/public/cm-super/sfti1200.pfb></usr/share/texmf/fo
-nts/type1/public/cm-super/sfti1440.pfb>
-Output written on rapport.pdf (3 pages, 172260 bytes).
+></usr/share/texmf/fonts/type1/public/cm-super/sfcc1200.pfb></usr/share/texmf/f
+onts/type1/public/cm-super/sfcc2074.pfb></usr/share/texmf/fonts/type1/public/cm
+-super/sfrm0800.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm0900.pfb>
+</usr/share/texmf/fonts/type1/public/cm-super/sfrm1200.pfb></usr/share/texmf/fo
+nts/type1/public/cm-super/sfrm1440.pfb></usr/share/texmf/fonts/type1/public/cm-
+super/sfrm1728.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1200.pfb><
+/usr/share/texmf/fonts/type1/public/cm-super/sfti1440.pfb>
+Output written on rapport.pdf (4 pages, 250269 bytes).
 PDF statistics:
- 68 PDF objects out of 1000 (max. 8388607)
- 40 compressed objects within 1 object stream
+ 88 PDF objects out of 1000 (max. 8388607)
+ 51 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 6 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 11 words of extra memory for PDF output out of 10000 (max. 10000000)
 
