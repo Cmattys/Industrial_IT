@@ -1,18 +1,18 @@
-\section{Introduction}
+\chapter{Introduction}
 
-\subsection{Contexte pédagogique}
+\section{Contexte pédagogique}
 Dans le cadre de ce cours d'informatique industrielle, l'objectif est de concevoir et développer un système de supervision complet articulé autour d'un Raspberry Pi 4 fonctionnant sous Linux. Ce système doit être capable d'acquérir des données issues de capteurs en temps réel, de les stocker dans une base de données, puis de les afficher de manière claire et sécurisée à travers une interface utilisateur web.
 
-\subsection{Lien avec le concours Aakruti}
+\section{Lien avec le concours Aakruti}
 Afin d'ajouter une dimension concrète et ambitieuse à ce travail, nous avons choisi de lier ce projet de supervision à une autre initiative que nous menons en parallèle : le concours international d'innovation \textbf{Aakruti}, organisé par l'entreprise \emph{Dassault Systèmes} (éditrice notamment du logiciel de CAO SolidWorks). Cette compétition a récemment intégré une catégorie dédiée à la \textbf{robotique}, domaine au cœur de notre formation.
 
 Coupler ces deux projets nous permet d'approfondir simultanément l'architecture logicielle de supervision et les contraintes matérielles d'un système embarqué réel.
 
-\subsection{Présentation du projet}
+\section{Présentation du projet}
 Le projet développé pour la compétition Aakruti est un \textbf{robot quadrupède} autonome destiné à la surveillance forestière post-incendie. Après le passage d'un feu de forêt, des foyers résiduels souterrains ou invisibles à l'œil nu — appelés \textbf{feux couvants} — peuvent persister et provoquer de dangereuses reprises d'incendie.
 
-\section{Analyse fonctionnelle}
-\subsection{Diagramme bête à cornes}
+\chapter{Analyse fonctionnelle}
+\section{Diagramme bête à cornes}
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.7\linewidth]{Image/bete_a_corne}
@@ -21,7 +21,7 @@ Le projet développé pour la compétition Aakruti est un \textbf{robot quadrup�
 \end{figure}
 Le diagramme Bête à cornes est un outil d'analyse fonctionnelle très utilisé pour initier l'étude d'un projet. Il présente l'avantage d'être à la fois très concis et clair, permettant d'identifier rapidement la raison d'être du système à travers trois questions clés : à qui rend-il service, sur quoi agit-il et dans quel but ?
 
-Dans notre cas, le robot quadrupède (HEAT-R / Robot Dog) a pour objectif principal de limiter les reprises d'incendie. Pour cela, il agit directement sur les feux couvants en zone sinistrée afin de les détecter et de les cartographier précocement. Cette intervention autonome permet ainsi de faciliter le travail des sapeurs-pompiers sur le terrain et d'aider à protéger les populations ainsi que les écosystèmes face aux risques d'incendie.
+Dans notre cas, le robot quadrupède (HEAT-R / Robot Dog) a pour objectif principal de limiter les reprises d'incendie. Pour cela, il agit directement sur les feux couvants en zone sinistrée afin de les détecter et de les cartographier précocement. Cette intervention autonome permet ainsi de faciliter le travail des sapeurs-pompiers sur le terrain et d'aider à protéger les populations et les écosystèmes face aux d'incendie.
 
 \section{Description du système}
 
